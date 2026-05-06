@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Candidate Selection</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      background: #f4f6f9;
+      color: #111827;
+      padding: 18px;
+    }
+
+    .dashboard-wrapper {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .page-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    .page-header p {
+      font-size: 14px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+    }
+
+    .btn-success {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-warning {
+      background: #f59e0b;
+      color: #111827;
+    }
+
+    .admin-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .summary-box {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .summary-box h3 {
+      font-size: 24px;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+
+    .summary-box p {
+      font-size: 13px;
+      color: #6b7280;
+      font-weight: 700;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 16px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      background: #ffffff;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1350px;
+      background: #ffffff;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+
+    th {
+      background: #f9fafb;
+      color: #374151;
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      z-index: 2;
+    }
+
+    th:first-child {
+      background: #f9fafb;
+      z-index: 3;
+    }
+
+    .rating-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 52px;
+      height: 32px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .rating-high {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .rating-mid {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .rating-low {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 82px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .status-selected {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .status-hold {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .status-rejected {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .status-pending {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .status-select {
+      min-width: 115px;
+      padding: 7px 8px;
+      font-size: 13px;
+    }
+
+    .small-btn {
+      padding: 7px 10px;
+      font-size: 12px;
+      border-radius: 7px;
+      margin: 2px;
+    }
+
+    .empty-state {
+      padding: 26px;
+      text-align: center;
+      color: #6b7280;
+      border: 1px dashed #d1d5db;
+      border-radius: 12px;
+      background: #f9fafb;
+    }
+
+    .details-box {
+      display: none;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 18px;
+    }
+
+    .details-box.active {
+      display: block;
+    }
+
+    .details-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .details-header h2 {
+      font-size: 18px;
+      color: #111827;
+    }
+
+    .details-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .detail-item {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 12px;
+      color: #6b7280;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .detail-item strong {
+      font-size: 14px;
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .wide-detail {
+      grid-column: span 3;
+    }
+
+    .details-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .toolbar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .details-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .wide-detail {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 560px) {
+      body {
+        padding: 10px;
+      }
+
+      .page-header {
+        padding: 14px;
+      }
+
+      .page-header h1 {
+        font-size: 20px;
+      }
+
+      .summary-grid,
+      .toolbar,
+      .details-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wide-detail {
+        grid-column: span 1;
+      }
+
+      .header-actions button,
+      .details-actions button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-wrapper">
+    <header class="page-header">
+      <div>
+        <h1>Admin Candidate Selection</h1>
+        <p>View all submitted candidates, check internal 1–10 rating, and select candidates</p>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn-secondary" type="button" onclick="refreshAdminPage()">Refresh</button>
+        <button class="btn-primary" type="button" onclick="exportCSV()">Export CSV</button>
+      </div>
+    </header>
+
+    <section class="admin-card">
+      <h2 class="section-title">Candidate Summary</h2>
+
+      <div class="summary-grid">
+        <div class="summary-box">
+          <h3 id="totalCount">0</h3>
+          <p>Total Candidates</p>
+        </div>
+
+        <div class="summary-box">
+          <h3 id="pendingCount">0</h3>
+          <p>Pending</p>
+        </div>
+
+        <div class="summary-box">
+          <h3 id="selectedCount">0</h3>
+          <p>Selected</p>
+        </div>
+
+        <div class="summary-box">
+          <h3 id="holdCount">0</h3>
+          <p>Hold</p>
+        </div>
+
+        <div class="summary-box">
+          <h3 id="rejectedCount">0</h3>
+          <p>Rejected</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-card">
+      <h2 class="section-title">Submitted Candidate List</h2>
+
+      <div class="toolbar">
+        <div class="field-group">
+          <label for="searchInput">Search Candidate</label>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by name, mobile, position, education, city"
+            oninput="renderCandidates()"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter" onchange="renderCandidates()">
+            <option value="All">All</option>
+            <option value="Pending">Pending</option>
+            <option value="Selected">Selected</option>
+            <option value="Hold">Hold</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="ratingFilter">Minimum Rating</label>
+          <select id="ratingFilter" onchange="renderCandidates()">
+            <option value="0">All Ratings</option>
+            <option value="10">10 Only</option>
+            <option value="9">9 & Above</option>
+            <option value="8">8 & Above</option>
+            <option value="7">7 & Above</option>
+            <option value="6">6 & Above</option>
+            <option value="5">5 & Above</option>
+            <option value="4">4 & Above</option>
+            <option value="3">3 & Above</option>
+            <option value="2">2 & Above</option>
+            <option value="1">1 & Above</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="positionFilter">Position</label>
+          <select id="positionFilter" onchange="renderCandidates()">
+            <option value="All">All Positions</option>
+            <option>Sales & Marketing</option>
+            <option>Production</option>
+            <option>Service / Technician</option>
+            <option>Office / Computer Work</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>&nbsp;</label>
+          <button class="btn-danger" type="button" onclick="clearAllCandidates()">Clear All</button>
+        </div>
+      </div>
+
+      <div id="candidateTableArea"></div>
+
+      <div id="candidateDetailsBox" class="details-box"></div>
+    </section>
+  </div>
+
+  <script>
+    /*
+      This admin page reads submitted candidate data from:
+      localStorage key = candidateDataList
+
+      Candidate page must save data into this same key:
+      localStorage.setItem("candidateDataList", JSON.stringify(data))
+    */
+
+    function getCandidates() {
+      return JSON.parse(localStorage.getItem("candidateDataList") || "[]");
+    }
+
+    function saveCandidates(candidates) {
+      localStorage.setItem("candidateDataList", JSON.stringify(candidates));
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function getCandidateName(candidate) {
+      return candidate.candidateName || candidate.name || "-";
+    }
+
+    function getMobile(candidate) {
+      return candidate.mobileNo || candidate.mobile || "-";
+    }
+
+    function getPosition(candidate) {
+      return candidate.positionApplied || candidate.position || "-";
+    }
+
+    function getStatus(candidate) {
+      return candidate.selectionStatus || "Pending";
+    }
+
+    function getRating(candidate) {
+      let rating = Number(candidate.adminRating10 || 0);
+
+      if (!rating && candidate.autoRatingStars) {
+        rating = Math.round(Number(candidate.autoRatingStars) * 2);
+      }
+
+      if (!rating) rating = 1;
+      if (rating < 1) rating = 1;
+      if (rating > 10) rating = 10;
+
+      return rating;
+    }
+
+    function ratingClass(rating) {
+      if (rating >= 8) return "rating-high";
+      if (rating >= 5) return "rating-mid";
+      return "rating-low";
+    }
+
+    function statusClass(status) {
+      if (status === "Selected") return "status-selected";
+      if (status === "Hold") return "status-hold";
+      if (status === "Rejected") return "status-rejected";
+      return "status-pending";
+    }
+
+    function updateSummary() {
+      const candidates = getCandidates();
+
+      document.getElementById("totalCount").textContent = candidates.length;
+      document.getElementById("pendingCount").textContent =
+        candidates.filter(c => getStatus(c) === "Pending").length;
+      document.getElementById("selectedCount").textContent =
+        candidates.filter(c => getStatus(c) === "Selected").length;
+      document.getElementById("holdCount").textContent =
+        candidates.filter(c => getStatus(c) === "Hold").length;
+      document.getElementById("rejectedCount").textContent =
+        candidates.filter(c => getStatus(c) === "Rejected").length;
+    }
+
+    function renderCandidates() {
+      updateSummary();
+
+      const tableArea = document.getElementById("candidateTableArea");
+
+      const searchText = document.getElementById("searchInput").value.toLowerCase();
+      const statusFilter = document.getElementById("statusFilter").value;
+      const ratingFilter = Number(document.getElementById("ratingFilter").value);
+      const positionFilter = document.getElementById("positionFilter").value;
+
+      let candidates = getCandidates();
+
+      candidates = candidates.filter(candidate => {
+        const rating = getRating(candidate);
+        const status = getStatus(candidate);
+        const position = getPosition(candidate);
+
+        const fullText = `
+          ${getCandidateName(candidate)}
+          ${getMobile(candidate)}
+          ${position}
+          ${candidate.education || ""}
+          ${candidate.experience || ""}
+          ${candidate.cityArea || ""}
+          ${candidate.currentAddress || ""}
+          ${candidate.vehicle || ""}
+          ${candidate.license || ""}
+          ${candidate.communication || ""}
+          ${candidate.behaviour || ""}
+        `.toLowerCase();
+
+        const searchMatch = !searchText || fullText.includes(searchText);
+        const statusMatch = statusFilter === "All" || status === statusFilter;
+        const ratingMatch = rating >= ratingFilter;
+        const positionMatch = positionFilter === "All" || position === positionFilter;
+
+        return searchMatch && statusMatch && ratingMatch && positionMatch;
+      });
+
+      if (candidates.length === 0) {
+        tableArea.innerHTML = `
+          <div class="empty-state">
+            No candidate data found. Submit candidate form first.
+          </div>
+        `;
+        return;
+      }
+
+      const rows = candidates.map(candidate => {
+        const id = candidate.id;
+        const rating = getRating(candidate);
+        const status = getStatus(candidate);
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(getCandidateName(candidate))}</strong><br>
+              <small>${escapeHtml(getMobile(candidate))}</small>
+            </td>
+
+            <td>${escapeHtml(candidate.formDate || candidate.date || "-")}</td>
+            <td>${escapeHtml(getPosition(candidate))}</td>
+            <td>${escapeHtml(candidate.education || "-")}</td>
+            <td>${escapeHtml(candidate.experience || "-")}</td>
+            <td>${escapeHtml(candidate.vehicle || "-")}</td>
+            <td>${escapeHtml(candidate.license || "-")}</td>
+            <td>${escapeHtml(candidate.communication || "-")}</td>
+            <td>${escapeHtml(candidate.behaviour || "-")}</td>
+
+            <td>
+              <span class="rating-badge ${ratingClass(rating)}">${rating}/10</span>
+            </td>
+
+            <td>
+              <span class="status-badge ${statusClass(status)}">${escapeHtml(status)}</span>
+            </td>
+
+            <td>
+              <select class="status-select" onchange="updateCandidateStatus(${id}, this.value)">
+                <option value="Pending" ${status === "Pending" ? "selected" : ""}>Pending</option>
+                <option value="Selected" ${status === "Selected" ? "selected" : ""}>Selected</option>
+                <option value="Hold" ${status === "Hold" ? "selected" : ""}>Hold</option>
+                <option value="Rejected" ${status === "Rejected" ? "selected" : ""}>Rejected</option>
+              </select>
+            </td>
+
+            <td>
+              <button class="btn-primary small-btn" type="button" onclick="viewDetails(${id})">View Full Form</button>
+              <button class="btn-danger small-btn" type="button" onclick="deleteCandidate(${id})">Delete</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tableArea.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Candidate</th>
+                <th>Date</th>
+                <th>Position</th>
+                <th>Education</th>
+                <th>Experience</th>
+                <th>Vehicle</th>
+                <th>License</th>
+                <th>Communication</th>
+                <th>Behaviour</th>
+                <th>Admin Rating</th>
+                <th>Status</th>
+                <th>Select Candidate</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function updateCandidateStatus(id, status) {
+      const candidates = getCandidates();
+      const candidate = candidates.find(item => Number(item.id) === Number(id));
+
+      if (candidate) {
+        candidate.selectionStatus = status;
+        saveCandidates(candidates);
+        renderCandidates();
+
+        const detailsBox = document.getElementById("candidateDetailsBox");
+        if (detailsBox.classList.contains("active")) {
+          viewDetails(id);
+        }
+      }
+    }
+
+    function viewDetails(id) {
+      const candidates = getCandidates();
+      const candidate = candidates.find(item => Number(item.id) === Number(id));
+
+      if (!candidate) return;
+
+      const rating = getRating(candidate);
+      const status = getStatus(candidate);
+      const detailsBox = document.getElementById("candidateDetailsBox");
+
+      detailsBox.classList.add("active");
+
+      detailsBox.innerHTML = `
+        <div class="details-header">
+          <div>
+            <h2>Candidate Full Details</h2>
+            <p style="font-size:13px;color:#6b7280;margin-top:4px;">
+              ${escapeHtml(getCandidateName(candidate))} | ${escapeHtml(getMobile(candidate))}
+            </p>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="rating-badge ${ratingClass(rating)}">${rating}/10</span>
+            <span class="status-badge ${statusClass(status)}">${escapeHtml(status)}</span>
+          </div>
+        </div>
+
+        <div class="details-grid">
+          ${detailItem("Candidate Name", getCandidateName(candidate))}
+          ${detailItem("Mobile Number", getMobile(candidate))}
+          ${detailItem("Date", candidate.formDate || candidate.date || "-")}
+
+          ${detailItem("Position Applied", getPosition(candidate))}
+          ${detailItem("Education", candidate.education || "-")}
+          ${detailItem("Experience", candidate.experience || "-")}
+
+          ${detailItem("Vehicle Available", candidate.vehicle || "-")}
+          ${detailItem("Driving License", candidate.license || "-")}
+          ${detailItem("Stay Near Company", candidate.nearCompany || "-")}
+
+          ${detailItem("Communication Skill", candidate.communication || "-")}
+          ${detailItem("Candidate Behaviour", candidate.behaviour || "-")}
+          ${detailItem("Suitable For", candidate.suitableFor || "-")}
+
+          ${detailItem("Field Work Readiness", candidate.fieldWork || "-")}
+          ${detailItem("Joining Availability", candidate.joining || "-")}
+          ${detailItem("Previous Company", candidate.previousCompany || "-")}
+
+          ${detailItem("Current Salary", candidate.currentSalary || "-")}
+          ${detailItem("Expected Salary", candidate.expectedSalary || "-")}
+          ${detailItem("Admin Rating", rating + "/10")}
+
+          ${detailItem("Selection Status", status)}
+          ${detailItem("Submitted At", candidate.submittedAt || "-")}
+          ${detailItem("City / Area", candidate.cityArea || "-")}
+
+          ${wideDetailItem("Address", candidate.currentAddress || "-")}
+          ${wideDetailItem("Candidate Notes / Other Details", candidate.candidateNotes || candidate.notes || "-")}
+        </div>
+
+        <div class="details-actions">
+          <button class="btn-success" type="button" onclick="updateCandidateStatus(${id}, 'Selected')">Select Candidate</button>
+          <button class="btn-warning" type="button" onclick="updateCandidateStatus(${id}, 'Hold')">Hold Candidate</button>
+          <button class="btn-danger" type="button" onclick="updateCandidateStatus(${id}, 'Rejected')">Reject Candidate</button>
+          <button class="btn-secondary" type="button" onclick="closeDetails()">Close Details</button>
+        </div>
+      `;
+
+      detailsBox.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+    }
+
+    function detailItem(label, value) {
+      return `
+        <div class="detail-item">
+          <span>${escapeHtml(label)}</span>
+          <strong>${escapeHtml(value || "-")}</strong>
+        </div>
+      `;
+    }
+
+    function wideDetailItem(label, value) {
+      return `
+        <div class="detail-item wide-detail">
+          <span>${escapeHtml(label)}</span>
+          <strong>${escapeHtml(value || "-")}</strong>
+        </div>
+      `;
+    }
+
+    function closeDetails() {
+      document.getElementById("candidateDetailsBox").classList.remove("active");
+      document.getElementById("candidateDetailsBox").innerHTML = "";
+    }
+
+    function deleteCandidate(id) {
+      const confirmed = confirm("Delete this candidate record?");
+
+      if (!confirmed) return;
+
+      let candidates = getCandidates();
+      candidates = candidates.filter(item => Number(item.id) !== Number(id));
+
+      saveCandidates(candidates);
+      renderCandidates();
+      closeDetails();
+    }
+
+    function clearAllCandidates() {
+      const confirmed = confirm("Delete all candidate records?");
+
+      if (!confirmed) return;
+
+      localStorage.removeItem("candidateDataList");
+      renderCandidates();
+      closeDetails();
+    }
+
+    function refreshAdminPage() {
+      renderCandidates();
+    }
+
+    function exportCSV() {
+      const candidates = getCandidates();
+
+      if (candidates.length === 0) {
+        alert("No candidate data to export.");
+        return;
+      }
+
+      const headers = [
+        "Name",
+        "Mobile",
+        "Date",
+        "Position",
+        "Education",
+        "Experience",
+        "Vehicle",
+        "License",
+        "Near Company",
+        "Communication",
+        "Behaviour",
+        "Suitable For",
+        "Field Work",
+        "Joining",
+        "Previous Company",
+        "Current Salary",
+        "Expected Salary",
+        "Address",
+        "City Area",
+        "Admin Rating 1-10",
+        "Selection Status",
+        "Submitted At",
+        "Candidate Notes"
+      ];
+
+      const rows = candidates.map(candidate => [
+        getCandidateName(candidate),
+        getMobile(candidate),
+        candidate.formDate || candidate.date || "",
+        getPosition(candidate),
+        candidate.education || "",
+        candidate.experience || "",
+        candidate.vehicle || "",
+        candidate.license || "",
+        candidate.nearCompany || "",
+        candidate.communication || "",
+        candidate.behaviour || "",
+        candidate.suitableFor || "",
+        candidate.fieldWork || "",
+        candidate.joining || "",
+        candidate.previousCompany || "",
+        candidate.currentSalary || "",
+        candidate.expectedSalary || "",
+        candidate.currentAddress || "",
+        candidate.cityArea || "",
+        getRating(candidate),
+        getStatus(candidate),
+        candidate.submittedAt || "",
+        candidate.candidateNotes || candidate.notes || ""
+      ]);
+
+      const csvContent = [headers, ...rows]
+        .map(row =>
+          row.map(value => `"${String(value || "").replace(/"/g, '""')}"`).join(",")
+        )
+        .join("\n");
+
+      const blob = new Blob([csvContent], {
+        type: "text/csv;charset=utf-8;"
+      });
+
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "candidate-admin-selection-data.csv";
+      link.click();
+
+      URL.revokeObjectURL(link.href);
+    }
+
+    renderCandidates();
+  </script>
+</body>
+</html>
